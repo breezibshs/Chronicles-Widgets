@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sanctuary Comfort Corner</title>
+<style>
+:root{
+  --bg:#171713; --panel:#262219; --panel2:#302a1f; --gold:#d7b56d;
+  --cream:#f1e7d2; --muted:#b8aa91; --sage:#89966f; --border:#5f5034;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:transparent;color:var(--cream);font-family:Georgia,"Times New Roman",serif}
+body{display:flex;align-items:center;justify-content:center;padding:10px}
+.widget{width:min(100%,760px);border:1px solid var(--border);border-radius:18px;
+background:radial-gradient(circle at 18% 10%,rgba(215,181,109,.08),transparent 28%),
+linear-gradient(145deg,var(--panel2),var(--bg) 68%);
+box-shadow:0 18px 48px rgba(0,0,0,.42);overflow:hidden}
+header{text-align:center;padding:20px 22px 13px;border-bottom:1px solid rgba(215,181,109,.22)}
+h1{margin:0;font-size:clamp(20px,4vw,31px);letter-spacing:.04em;color:var(--gold)}
+.subtitle{margin:7px 0 0;color:var(--muted);font-style:italic;font-size:14px}
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:12px;padding:14px}
+.card{border:1px solid rgba(215,181,109,.22);border-radius:14px;background:rgba(255,255,255,.025);padding:16px;min-height:154px}
+.label{color:var(--gold);text-transform:uppercase;letter-spacing:.13em;font-size:11px}
+.time{font-size:clamp(34px,7vw,58px);line-height:1;margin:11px 0 7px}
+.date,.status{color:var(--muted);font-size:14px}
+.status{margin-top:14px;font-style:italic}
+.timer-display{font-size:38px;margin:12px 0 10px;font-variant-numeric:tabular-nums}
+.buttons{display:flex;flex-wrap:wrap;gap:7px}
+button{border:1px solid var(--border);background:#2b261d;color:var(--cream);padding:8px 11px;border-radius:10px;font-family:inherit;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.active{background:#493d27;color:#fff0c6;border-color:var(--gold)}
+.tea-row{display:flex;gap:10px;align-items:center;margin-top:13px}
+.cup{font-size:39px}
+.mood{font-size:16px;line-height:1.45}
+.quote{margin:0 14px 14px;border:1px solid rgba(137,150,111,.32);border-radius:14px;background:rgba(137,150,111,.08);padding:14px 18px;text-align:center;color:#ded7c5;font-style:italic}
+.footer{padding:0 14px 14px;display:flex;justify-content:space-between;gap:12px;color:#8f846f;font-size:11px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.card{min-height:auto}.footer{display:block;text-align:center}}
+</style>
+</head>
+<body>
+<section class="widget">
+<header>
+  <h1>☕ Comfort Corner</h1>
+  <p class="subtitle">A quiet place to pause, breathe, and return to yourself.</p>
+</header>
+<div class="grid">
+  <article class="card">
+    <div class="label">Sanctuary Time</div>
+    <div id="time" class="time">--:--</div>
+    <div id="date" class="date">Loading...</div>
+    <div id="dayMessage" class="status"></div>
+  </article>
+  <article class="card">
+    <div class="label">Tea Timer</div>
+    <div class="tea-row">
+      <div class="cup">🍵</div>
+      <div>
+        <div id="timer" class="timer-display">05:00</div>
+        <div id="timerStatus" class="date">Choose a steeping time.</div>
+      </div>
+    </div>
+    <div class="buttons">
+      <button data-min="3">Green · 3m</button>
+      <button data-min="5" class="active">Herbal · 5m</button>
+      <button data-min="7">Cozy · 7m</button>
+      <button id="start">Start</button>
+      <button id="reset">Reset</button>
+    </div>
+  </article>
+  <article class="card">
+    <div class="label">Room Atmosphere</div>
+    <div class="mood" id="moodText" style="margin-top:13px">The lanterns are warm. The road can wait.</div>
+    <div class="buttons" style="margin-top:16px">
+      <button class="moodBtn active" data-mood="evening">🌙 Evening</button>
+      <button class="moodBtn" data-mood="rain">🌧 Rain</button>
+      <button class="moodBtn" data-mood="morning">🌿 Morning</button>
+      <button class="moodBtn" data-mood="rest">🕯 Rest</button>
+    </div>
+  </article>
+  <article class="card">
+    <div class="label">Today's Gentle Reminder</div>
+    <p id="reminder" class="mood" style="margin:15px 0 0">You do not have to earn your rest.</p>
+    <div class="buttons" style="margin-top:15px">
+      <button id="newReminder">Another reminder</button>
+    </div>
+  </article>
+</div>
+<blockquote class="quote" id="quote">“Welcome home. Nothing here is asking you to hurry.”</blockquote>
+<div class="footer"><span>Sanctuary Widget</span><span>No tracking or external services</span></div>
+</section>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function updateClock(){
+  const now=new Date();
+  $("#time").textContent=now.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
+  $("#date").textContent=now.toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});
+  const h=now.getHours();
+  $("#dayMessage").textContent=h<6?"The world is quiet. Rest gently.":h<12?"A soft beginning is still a beginning.":h<17?"Pause for a moment. You are allowed to breathe.":h<21?"The lanterns are lit. Welcome home.":"The day is complete. Let it be enough.";
+}
+updateClock(); setInterval(updateClock,1000);
+
+const reminders=["You do not have to earn your rest.","Small steps still point north.","The world will still be waiting tomorrow.","A slow day is not a wasted day.","Make room for something gentle.","You are allowed to enjoy the life you are building.","Rest is part of the journey—not a detour.","Nothing here is asking you to be perfect."];
+$("#newReminder").onclick=()=>{$("#reminder").textContent=reminders[Math.floor(Math.random()*reminders.length)]};
+
+const moods={
+evening:["The lanterns are warm. The road can wait.","“Welcome home. Nothing here is asking you to hurry.”"],
+rain:["Rain taps softly against the window. Stay awhile.","“Some days are meant to be listened to.”"],
+morning:["Morning light reaches the quiet corners of Sanctuary.","“Begin gently. You are not behind.”"],
+rest:["The fire is low, the tea is warm, and all is well.","“Rest now. Tomorrow knows where to find you.”"]
+};
+$$(".moodBtn").forEach(btn=>btn.onclick=()=>{
+  $$(".moodBtn").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  const [t,q]=moods[btn.dataset.mood];
+  $("#moodText").textContent=t; $("#quote").textContent=q;
+});
+
+let selected=300, remaining=300, interval=null, running=false;
+function draw(){const m=Math.floor(remaining/60),s=remaining%60;$("#timer").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;}
+$$("[data-min]").forEach(btn=>btn.onclick=()=>{
+  clearInterval(interval); running=false; selected=Number(btn.dataset.min)*60; remaining=selected;
+  $$("[data-min]").forEach(b=>b.classList.remove("active")); btn.classList.add("active");
+  $("#timerStatus").textContent="Ready when you are."; $("#start").textContent="Start"; draw();
+});
+$("#start").onclick=()=>{
+  if(running){clearInterval(interval);running=false;$("#start").textContent="Resume";$("#timerStatus").textContent="Paused.";return;}
+  if(remaining<=0)remaining=selected;
+  running=true;$("#start").textContent="Pause";$("#timerStatus").textContent="Steeping...";
+  interval=setInterval(()=>{remaining--;draw();if(remaining<=0){clearInterval(interval);running=false;$("#start").textContent="Start";$("#timerStatus").textContent="Your tea is ready. 🍵";}},1000);
+};
+$("#reset").onclick=()=>{clearInterval(interval);running=false;remaining=selected;draw();$("#start").textContent="Start";$("#timerStatus").textContent="Choose a steeping time.";};
+draw();
+</script>
+</body>
+</html>
